@@ -123,6 +123,28 @@ export class LightCard
     return this._controls.length > 0;
   }
 
+  public getGridOptions() {
+    const options = super.getGridOptions();
+    
+    // Check if controls are actually visible (not collapsed)
+    const stateObj = this._stateObj;
+    const isControlVisible =
+      (!this._config?.collapsible_controls || (stateObj && isActive(stateObj))) &&
+      this._controls.length > 0;
+    
+    // In stack mode, we need more rows for multiple controls only if they're visible
+    if (this._config?.controls_mode === "stack" && isControlVisible) {
+      const controlsCount = this._controls.length;
+      if (controlsCount > 1) {
+        // Add extra rows for stack mode (each control needs space)
+        options.rows = (options.rows || 1) + controlsCount - 1;
+        options.min_rows = options.rows;
+      }
+    }
+    
+    return options;
+  }
+
   setConfig(config: LightCardConfig): void {
     super.setConfig({
       tap_action: {
@@ -211,7 +233,10 @@ export class LightCard
 
     return html`
       <ha-card
-        class=${classMap({ "fill-container": appearance.fill_container })}
+        class=${classMap({ 
+          "fill-container": appearance.fill_container,
+          "stack-mode": this._config.controls_mode === "stack" && isControlVisible && this._controls.length > 1
+        })}
       >
         <mushroom-card .appearance=${appearance} ?rtl=${rtl}>
           <mushroom-state-item
@@ -232,8 +257,12 @@ export class LightCard
           ${isControlVisible
             ? html`
                 <div class="actions" ?rtl=${rtl}>
-                  ${this.renderActiveControl(stateObj)}
-                  ${this.renderOtherControls()}
+                  ${this._config.controls_mode === "stack"
+                    ? this.renderStackControls(stateObj)
+                    : html`
+                        ${this.renderActiveControl(stateObj)}
+                        ${this.renderOtherControls()}
+                      `}
                 </div>
               `
             : nothing}
@@ -292,6 +321,74 @@ export class LightCard
           </mushroom-button>
         `
       )}
+    `;
+  }
+
+  private renderStackControls(entity: LightEntity) {
+    if (!this._config) return nothing;
+    
+    const controls: TemplateResult[] = [];
+
+    // Render brightness control if available
+    if (
+      this._config.show_brightness_control &&
+      supportsBrightnessControl(entity)
+    ) {
+      const lightRgbColor = getRGBColor(entity);
+      const sliderStyle = {};
+      const iconColor = this._config?.icon_color;
+      if (lightRgbColor && this._config?.use_light_color) {
+        const color = lightRgbColor.join(",");
+        sliderStyle["--slider-color"] = `rgb(${color})`;
+        sliderStyle["--slider-bg-color"] = `rgba(${color}, 0.2)`;
+        if (
+          isColorLight(lightRgbColor) &&
+          !(this.hass.themes as any).darkMode
+        ) {
+          sliderStyle["--slider-bg-color"] =
+            `rgba(var(--rgb-primary-text-color), 0.05)`;
+          sliderStyle["--slider-color"] =
+            `rgba(var(--rgb-primary-text-color), 0.15)`;
+        }
+      } else if (iconColor) {
+        const iconRgbColor = computeRgbColor(iconColor);
+        sliderStyle["--slider-color"] = `rgb(${iconRgbColor})`;
+        sliderStyle["--slider-bg-color"] = `rgba(${iconRgbColor}, 0.2)`;
+      }
+      controls.push(html`
+        <mushroom-light-brightness-control
+          .hass=${this.hass}
+          .entity=${entity}
+          style=${styleMap(sliderStyle)}
+          @current-change=${this.onCurrentBrightnessChange}
+        />
+      `);
+    }
+
+    // Render color temperature control if available
+    if (
+      this._config.show_color_temp_control &&
+      supportsColorTempControl(entity)
+    ) {
+      controls.push(html`
+        <mushroom-light-color-temp-control
+          .hass=${this.hass}
+          .entity=${entity}
+        />
+      `);
+    }
+
+    // Render color control if available
+    if (this._config.show_color_control && supportsColorControl(entity)) {
+      controls.push(html`
+        <mushroom-light-color-control .hass=${this.hass} .entity=${entity} />
+      `);
+    }
+
+    return html`
+      <div class="controls-stack">
+        ${controls}
+      </div>
     `;
   }
 
@@ -359,6 +456,37 @@ export class LightCard
         mushroom-light-color-temp-control,
         mushroom-light-color-control {
           flex: 1;
+        }
+        .controls-stack {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          flex: 1;
+        }
+        .controls-stack mushroom-light-brightness-control,
+        .controls-stack mushroom-light-color-temp-control,
+        .controls-stack mushroom-light-color-control {
+          flex: none;
+        }
+        ha-card.stack-mode {
+          height: auto !important;
+          min-height: auto !important;
+        }
+        ha-card.stack-mode mushroom-card {
+          height: auto !important;
+          min-height: auto !important;
+        }
+        ha-card.stack-mode mushroom-card .container {
+          height: auto !important;
+          min-height: auto !important;
+        }
+        ha-card.stack-mode .actions {
+          min-height: auto !important;
+          height: auto !important;
+          flex-direction: column;
+        }
+        ha-card.stack-mode .controls-stack {
+          width: 100%;
         }
       `,
     ];

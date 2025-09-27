@@ -57,7 +57,8 @@
         "show_brightness_control": "Brightness control?",
         "show_color_control": "Color control?",
         "show_color_temp_control": "Color temperature control?",
-        "use_light_color": "Use light color"
+        "use_light_color": "Use light color",
+        "controls_mode": "Controls display mode"
       },
       "lock": {
         "lock": "Lock",

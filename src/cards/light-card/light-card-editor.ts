@@ -17,6 +17,7 @@ export const LIGHT_LABELS = [
   "use_light_color",
   "show_color_temp_control",
   "show_color_control",
+  "controls_mode",
 ];
 
 const SCHEMA: HaFormSchema[] = [
@@ -44,6 +45,17 @@ const SCHEMA: HaFormSchema[] = [
       { name: "show_color_temp_control", selector: { boolean: {} } },
       { name: "show_color_control", selector: { boolean: {} } },
       { name: "collapsible_controls", selector: { boolean: {} } },
+      { 
+        name: "controls_mode", 
+        selector: { 
+          select: { 
+            options: [
+              { value: "tabs", label: "Tabs" },
+              { value: "stack", label: "Stack" }
+            ]
+          } 
+        },
+      },
     ],
   },
   ...computeActionsFormSchema(),
@@ -85,10 +97,16 @@ export class LightCardEditor
       return nothing;
     }
 
+    // Ensure controls_mode has a default value for display
+    const configWithDefaults = {
+      ...this._config,
+      controls_mode: this._config.controls_mode || "tabs"
+    };
+
     return html`
       <ha-form
         .hass=${this.hass}
-        .data=${this._config}
+        .data=${configWithDefaults}
         .schema=${SCHEMA}
         .computeLabel=${this._computeLabel}
         @value-changed=${this._valueChanged}

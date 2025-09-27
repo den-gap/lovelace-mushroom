@@ -46,7 +46,8 @@
         "show_brightness_control": "Управлять яркостью?",
         "show_color_control": "Управлять цветом?",
         "show_color_temp_control": "Управлять цветовой температурой?",
-        "use_light_color": "Использовать текущий цвет света"
+        "use_light_color": "Использовать текущий цвет света",
+        "controls_mode": "Режим отображения элементов управления"
       },
       "lock": {
         "lock": "Закрыто",

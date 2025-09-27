@@ -63,6 +63,47 @@ cards:
         name: Collapsible controls
         collapsible_controls: true
         show_brightness_control: true
+      - type: custom:mushroom-light-card
+        entity: light.kitchen_lights
+        name: Stack mode - Multiple controls
+        show_brightness_control: true
+        show_color_temp_control: true
+        show_color_control: true
+        use_light_color: true
+        controls_mode: stack
+      - type: custom:mushroom-light-card
+        entity: light.bed_light
+        name: Stack mode - Brightness + Color Temp
+        show_brightness_control: true
+        show_color_temp_control: true
+        controls_mode: stack
+      - type: custom:mushroom-light-card
+        entity: light.bed_light
+        name: Stack mode - Collapsible
+        show_brightness_control: true
+        show_color_temp_control: true
+        show_color_control: true
+        controls_mode: stack
+        collapsible_controls: true
+  - type: grid
+    title: Controls Mode Comparison
+    cards:
+      - type: custom:mushroom-light-card
+        entity: light.kitchen_lights
+        name: Tabs mode (default)
+        show_brightness_control: true
+        show_color_temp_control: true
+        show_color_control: true
+        controls_mode: tabs
+      - type: custom:mushroom-light-card
+        entity: light.kitchen_lights
+        name: Stack mode
+        show_brightness_control: true
+        show_color_temp_control: true
+        show_color_control: true
+        controls_mode: stack
+    columns: 2
+    square: false
   - type: vertical-stack
     title: Layout
     cards:
